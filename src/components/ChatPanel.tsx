@@ -1,0 +1,119 @@
+import { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
+import { useChat } from '../hooks/useChat';
+import { sendMessage } from '../lib/chat';
+
+type Props = {
+  eventId: number;
+  eventTitle: string;
+};
+
+export function ChatPanel({ eventId, eventTitle }: Props) {
+  const { messages, status } = useChat(eventId, eventTitle);
+  const [text, setText] = useState('');
+
+  const handleSend = async () => {
+    const trimmed = text.trim();
+
+    if (!trimmed) {
+      return;
+    }
+
+    await sendMessage(eventId, trimmed);
+    setText('');
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.heading}>Live chat</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Write a message"
+        placeholderTextColor="#888"
+        value={text}
+        onChangeText={setText}
+        maxLength={200}
+      />
+
+      <Pressable
+        style={[
+          styles.button,
+          !text.trim() && styles.disabled,
+        ]}
+        onPress={handleSend}
+        disabled={!text.trim()}
+      >
+        <Text style={styles.buttonText}>Send</Text>
+      </Pressable>
+
+      {status === 'connecting' && (
+        <Text>Connecting</Text>
+      )}
+
+      {status === 'error' && (
+        <Text>Chat unavailable</Text>
+      )}
+
+      {status === 'live' && messages.length === 0 && (
+        <Text>No messages yet</Text>
+      )}
+
+      {[...messages].reverse().map((message) => (
+        <View key={message.id} style={styles.message}>
+          <Text style={styles.messageText}>
+            {message.author}: {message.text}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    marginTop: 24,
+    gap: 12,
+  },
+  heading: {
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    padding: 12,
+    minHeight: 44,
+    color: '#111',
+  },
+  button: {
+    backgroundColor: '#111',
+    minHeight: 44,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: {
+    opacity: 0.4,
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  message: {
+    backgroundColor: '#f2f2f2',
+    padding: 12,
+    borderRadius: 8,
+  },
+  messageText: {
+    fontSize: 14,
+    color: '#111',
+  },
+});

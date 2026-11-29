@@ -1,9 +1,17 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { useEvents } from '../../src/hooks/useEvents';
 import HolidayNote from '../../src/components/HolidayNote';
+import { ChatPanel } from '../../src/components/ChatPanel';
 
 export default function EventDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -44,32 +52,41 @@ export default function EventDetailsScreen() {
   }
 
   return (
-  <SafeAreaView
-    style={styles.container}
-    edges={['top', 'bottom']}
-  >
-    <Stack.Screen options={{ title: 'Event Details' }} />
+    <SafeAreaView
+      style={styles.container}
+      edges={['top', 'bottom']}
+    >
+      <Stack.Screen options={{ title: 'Event Details' }} />
 
-    <Text style={styles.title}>{event.title}</Text>
-  <Text style={styles.info}>Date: {event.date}</Text>
+      <ScrollView keyboardShouldPersistTaps="handled">
+        <Text style={styles.title}>{event.title}</Text>
 
-  <HolidayNote date={event.date} />
+        <Text style={styles.info}>Date: {event.date}</Text>
 
-  <Text style={styles.info}>Place: {event.place}</Text>
-  <Text style={styles.info}>Seats: {event.seats}</Text>
-  </SafeAreaView>
-);
+        <HolidayNote date={event.date} />
+
+        <Text style={styles.info}>Place: {event.place}</Text>
+
+        <Text style={styles.info}>Seats: {event.seats}</Text>
+
+        <ChatPanel
+          eventId={event.id}
+          eventTitle={event.title}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
-  flex: 1,
-  width: '100%',
-  paddingHorizontal: 24,
-  paddingBottom: 24,
-  paddingTop: 60,
-  backgroundColor: '#fff',
-},
+    flex: 1,
+    width: '100%',
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    paddingTop: 60,
+    backgroundColor: '#fff',
+  },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
