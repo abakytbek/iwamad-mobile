@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useChat } from '../hooks/useChat';
 import { sendMessage } from '../lib/chat';
-
+import { askNotificationPermission } from '../lib/notifications';
 type Props = {
   eventId: number;
   eventTitle: string;
@@ -17,6 +17,10 @@ type Props = {
 export function ChatPanel({ eventId, eventTitle }: Props) {
   const { messages, status } = useChat(eventId, eventTitle);
   const [text, setText] = useState('');
+
+  useEffect(() => {
+    askNotificationPermission();
+}, []);
 
   const handleSend = async () => {
     const trimmed = text.trim();
