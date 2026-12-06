@@ -9,12 +9,16 @@ import {
 import { useChat } from '../hooks/useChat';
 import { sendMessage } from '../lib/chat';
 import { askNotificationPermission } from '../lib/notifications';
+import { router } from 'expo-router';
+import { useAuth } from '../context/AuthContext';
+
 type Props = {
   eventId: number;
   eventTitle: string;
 };
 
 export function ChatPanel({ eventId, eventTitle }: Props) {
+  const { user } = useAuth();
   const { messages, status } = useChat(eventId, eventTitle);
   const [text, setText] = useState('');
 
@@ -36,26 +40,36 @@ export function ChatPanel({ eventId, eventTitle }: Props) {
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Live chat</Text>
+            {user ? (
+        <>
+          <TextInput
+            style={styles.input}
+            placeholder="Write a message"
+            placeholderTextColor="#888"
+            value={text}
+            onChangeText={setText}
+            maxLength={200}
+          />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Write a message"
-        placeholderTextColor="#888"
-        value={text}
-        onChangeText={setText}
-        maxLength={200}
-      />
-
-      <Pressable
-        style={[
-          styles.button,
-          !text.trim() && styles.disabled,
-        ]}
-        onPress={handleSend}
-        disabled={!text.trim()}
-      >
-        <Text style={styles.buttonText}>Send</Text>
-      </Pressable>
+          <Pressable
+            style={[
+              styles.button,
+              !text.trim() && styles.disabled,
+            ]}
+            onPress={handleSend}
+            disabled={!text.trim()}
+          >
+            <Text style={styles.buttonText}>Send</Text>
+          </Pressable>
+        </>
+      ) : (
+        <Pressable
+          style={styles.button}
+          onPress={() => router.push('/login')}
+        >
+          <Text style={styles.buttonText}>Sign in to chat</Text>
+        </Pressable>
+      )}
 
       {status === 'connecting' && (
         <Text>Connecting</Text>
