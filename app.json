@@ -25,8 +25,13 @@
       "baseUrl": "/iwamad-mobile"
     },
     "plugins": [
-      "expo-router",
-      "expo-status-bar"
-    ]
-  }
+      ["expo-router", {
+        "asyncRoutes": {
+        "web": true,
+        "default": "development"
+      }
+    }],
+    "expo-status-bar"
+  ]
+}
 }

@@ -8,14 +8,16 @@ import {
   TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { router } from 'expo-router';
 
 import { useEvents } from '../../src/hooks/useEvents';
-import EventRow from '../../src/components/EventRow';
+import { EventRow } from '../../src/components/EventRow';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
 
+function openEvent(id: number) {
+  router.push(`/events/${id}`);
+}
 export default function EventsScreen() {
-  const router = useRouter();
 
   const { data, isPending, isError, error, refetch, isRefetching } =
     useEvents();
@@ -67,14 +69,14 @@ export default function EventsScreen() {
         keyExtractor={(event) => String(event.id)}
         renderItem={({ item }) => (
           <EventRow
-            event={item}
-            onPress={() => router.push(`/events/${item.id}`)}
-            onToggleSaved={() => toggleSaved(item.id)}
-            saved={savedIds.includes(item.id)}
-          />
+          event={item}
+          saved={savedIds.includes(item.id)}
+          onOpen={openEvent}
+          onToggleSaved={toggleSaved}
+        />
         )}
         ListEmptyComponent={
-          <Text style={styles.empty}>No events match</Text>
+        <Text style={styles.empty}>No events match</Text>
         }
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
